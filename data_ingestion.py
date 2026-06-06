@@ -42,14 +42,18 @@ def discover_csv_files(base_path: Path) -> list[Path]:
     return sorted(path for path in base_path.rglob("*.csv") if path.is_file())
 
 
-def summarize_dataframe(file_path: Path) -> DatasetAudit:
-    frame = pd.read_csv(file_path)
+def print_dataframe_preview(file_path: Path, frame: pd.DataFrame) -> None:
     print(f"\n=== {file_path.name} ===")
     print(f"shape: {frame.shape}")
     print("dtypes:")
     print(frame.dtypes)
     print("head:")
     print(frame.head().to_string(index=False))
+
+
+def summarize_dataframe(file_path: Path) -> DatasetAudit:
+    frame = pd.read_csv(file_path)
+    print_dataframe_preview(file_path, frame)
 
     missing_cells = int(frame.isna().sum().sum())
     duplicate_rows = int(frame.duplicated().sum())
@@ -92,9 +96,12 @@ def main() -> int:
         print(f"No CSV files found under {DATA_RAW}")
         return 1
 
+    print(f"Found {len(csv_files)} CSV file(s) under {DATA_RAW}")
     audits = [summarize_dataframe(csv_file) for csv_file in csv_files]
     write_audit_reports(audits)
     print(f"\nAudit written to {REPORTS / 'raw_dataset_audit.csv'}")
+    if len(csv_files) != 10:
+        print(f"Note: expected 10 datasets, but found {len(csv_files)} CSV file(s) in the current workspace.")
     return 0
 
 

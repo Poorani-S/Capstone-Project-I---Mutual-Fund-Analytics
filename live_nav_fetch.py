@@ -112,6 +112,20 @@ def inspect_fund_master() -> tuple[pd.DataFrame | None, dict[str, list[str]]]:
     return frame, column_map
 
 
+def summarize_amfi_code_structure(frame: pd.DataFrame, code_column: str) -> None:
+    codes = frame[code_column].dropna().astype(str).str.strip()
+    unique_codes = codes.drop_duplicates()
+    numeric_codes = unique_codes.str.fullmatch(r"\d+")
+    code_lengths = unique_codes.str.len().value_counts().sort_index().to_dict()
+
+    print("AMFI scheme code structure:")
+    print(f"- unique codes: {len(unique_codes)}")
+    print(f"- numeric codes: {int(numeric_codes.sum())} of {len(unique_codes)}")
+    print(f"- code lengths: {code_lengths}")
+    print("- sample codes:")
+    print(unique_codes.head(10).tolist())
+
+
 def extract_code_column(frame: pd.DataFrame) -> str | None:
     preferred_columns = [
         "amfi code",
@@ -162,6 +176,8 @@ def validate_amfi_codes() -> list[CodeValidationResult]:
     if code_column is None:
         print("Could not find a scheme code column in fund master.")
         return results
+
+    summarize_amfi_code_structure(fund_master_frame, code_column)
 
     fund_master_codes = (
         fund_master_frame[code_column].dropna().astype(str).str.strip().tolist()
