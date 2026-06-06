@@ -9,7 +9,7 @@ env/
 .DS_Store
 
 data/raw/**/*.csv
-data/processed/**/*.csv
 reports/**/*.csv
 reports/**/*.json
 reports/**/*.md
+*.db
