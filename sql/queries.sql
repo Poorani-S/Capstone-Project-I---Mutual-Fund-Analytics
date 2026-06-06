@@ -47,7 +47,7 @@ FROM investor_transactions
 GROUP BY state
 ORDER BY total_amount_inr DESC;
 
--- Query 5: Funds with expense ratio above 1%
+-- Query 5: Funds with expense ratio below 1%
 SELECT
     amfi_code,
     scheme_name,
@@ -55,8 +55,8 @@ SELECT
     expense_ratio_pct,
     risk_category
 FROM dim_fund
-WHERE expense_ratio_pct > 1.0
-ORDER BY expense_ratio_pct DESC, scheme_name;
+WHERE expense_ratio_pct < 1.0
+ORDER BY expense_ratio_pct ASC, scheme_name;
 
 -- Query 6: Latest AUM by fund house
 WITH latest_aum AS (
