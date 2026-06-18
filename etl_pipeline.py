@@ -65,7 +65,11 @@ class CleaningSummary:
 
 
 def resolve_source_path(file_name: str) -> Path:
-    candidates = [ROOT / file_name, ROOT / "data" / "raw" / file_name]
+    candidates = [
+        ROOT / "datasets" / file_name,
+        ROOT / file_name,
+        ROOT / "data" / "raw" / file_name
+    ]
     for candidate in candidates:
         if candidate.exists():
             return candidate
