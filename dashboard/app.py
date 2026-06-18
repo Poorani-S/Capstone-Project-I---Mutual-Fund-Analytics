@@ -68,6 +68,16 @@ st.markdown("""
 
     .sidebar-title { color: #e2e8f0; font-weight: 700; font-size: 1.1rem; margin-bottom: 0.5rem; }
     .stSelectbox label, .stMultiselect label, .stSlider label { color: #cbd5e1 !important; font-weight: 500; }
+
+    /* Fix Plotly crosshair cursor showing as '+' */
+    .js-plotly-plot .plotly .nsewdrag,
+    .js-plotly-plot .plotly .drag,
+    .js-plotly-plot .plotly .cursor-crosshair {
+        cursor: default !important;
+    }
+    .js-plotly-plot .plotly .hoverlayer .pointer {
+        cursor: pointer !important;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -126,6 +136,8 @@ def load_scorecard() -> pd.DataFrame:
 def load_benchmarks() -> pd.DataFrame:
     df = pd.read_csv(os.path.join(PROC_DIR, "10_benchmark_indices.csv"))
     df["date"] = pd.to_datetime(df["date"])
+    df["close_value"] = pd.to_numeric(df["close_value"], errors="coerce")
+    df = df.pivot(index="date", columns="index_name", values="close_value").reset_index()
     return df
 
 @st.cache_data(ttl=3600)
@@ -149,16 +161,37 @@ with st.sidebar:
     st.markdown("---")
 
     fund_master = load_fund_master()
-    all_funds   = fund_master[["amfi_code", "scheme_name"]].drop_duplicates()
+
+    # Category Slicer
+    categories = sorted(fund_master["category"].dropna().unique().tolist())
+    selected_cats = st.multiselect("Filter by Category", options=categories, default=categories)
+
+    # Fund House Slicer
+    fund_houses = sorted(fund_master["fund_house"].dropna().unique().tolist())
+    selected_houses = st.multiselect("Filter by Fund House", options=fund_houses, default=fund_houses)
+
+    # Risk Rating Slicer
+    risk_cats = sorted(fund_master["risk_category"].dropna().unique().tolist())
+    selected_risks = st.multiselect("Filter by Risk Rating", options=risk_cats, default=risk_cats)
+
+    # Filter Master based on Slicers
+    filtered_master = fund_master[
+        (fund_master["category"].isin(selected_cats)) &
+        (fund_master["fund_house"].isin(selected_houses)) &
+        (fund_master["risk_category"].isin(selected_risks))
+    ]
+
+    all_funds = filtered_master[["amfi_code", "scheme_name"]].drop_duplicates()
     fund_options = dict(zip(all_funds["scheme_name"], all_funds["amfi_code"]))
+    options_list = list(fund_options.keys())
 
     selected_fund_names = st.multiselect(
         "Select Funds to Analyse",
-        options=list(fund_options.keys()),
-        default=list(fund_options.keys())[:5],
+        options=options_list,
+        default=options_list[:5] if len(options_list) >= 5 else options_list,
         key="global_funds"
     )
-    selected_amfi_codes = [fund_options[f] for f in selected_fund_names]
+    selected_amfi_codes = [fund_options[f] for f in selected_fund_names if f in fund_options]
 
     st.markdown("---")
     date_range = st.date_input(
@@ -200,13 +233,9 @@ with tab1:
         ].copy()
 
         # Normalise to 100 for comparison
-        def normalise_to_100(group):
-            group = group.sort_values("date")
-            group["nav_indexed"] = group["nav"] / group["nav"].iloc[0] * 100
-            return group
-
         if not filtered_nav.empty:
-            filtered_nav = filtered_nav.groupby("amfi_code", group_keys=False).apply(normalise_to_100)
+            filtered_nav = filtered_nav.sort_values(["amfi_code", "date"])
+            filtered_nav["nav_indexed"] = filtered_nav.groupby("amfi_code")["nav"].transform(lambda x: x / x.iloc[0] * 100)
             fig_nav = px.line(
                 filtered_nav, x="date", y="nav_indexed",
                 color="scheme_name",
@@ -271,22 +300,24 @@ with tab1:
             bench_filtered = bench_df[(bench_df["date"] >= start_dt) & (bench_df["date"] <= end_dt)].copy()
             bench_filtered = bench_filtered.sort_values("date")
             fig_bench = go.Figure()
-            if len(filtered_nav) > 0:
-                top_fund = filtered_nav[filtered_nav["amfi_code"] == selected_amfi_codes[0]].sort_values("date")
+            if len(filtered_nav) > 0 and "amfi_code" in filtered_nav.columns and len(selected_amfi_codes) > 0:
+                top_fund = filtered_nav[filtered_nav["amfi_code"].astype(str) == str(selected_amfi_codes[0])].sort_values("date")
                 if len(top_fund) > 0:
                     fig_bench.add_trace(go.Scatter(
                         x=top_fund["date"], y=top_fund["nav_indexed"],
-                        mode="lines", name=top_fund["scheme_name"].iloc[0],
+                        mode="lines", name=top_fund["scheme_name"].iloc[0] if "scheme_name" in top_fund.columns else "Fund",
                         line=dict(width=2.5, color="#3b82f6")
                     ))
             for nc in nifty_cols[:2]:
                 if nc in bench_filtered.columns:
-                    idx_series = bench_filtered[nc] / bench_filtered[nc].dropna().iloc[0] * 100
-                    fig_bench.add_trace(go.Scatter(
-                        x=bench_filtered["date"], y=idx_series,
-                        mode="lines", name=nc,
-                        line=dict(width=2, dash="dash")
-                    ))
+                    numeric_col = pd.to_numeric(bench_filtered[nc], errors='coerce')
+                    if not numeric_col.dropna().empty:
+                        idx_series = numeric_col / numeric_col.dropna().iloc[0] * 100
+                        fig_bench.add_trace(go.Scatter(
+                            x=bench_filtered["date"], y=idx_series,
+                            mode="lines", name=nc,
+                            line=dict(width=2, dash="dash")
+                        ))
             fig_bench.update_layout(
                 template="plotly_dark", plot_bgcolor="#0f172a", paper_bgcolor="#0f172a",
                 font_color="#e2e8f0", height=380,
@@ -497,16 +528,26 @@ with tab3:
     # Alpha/Beta
     st.markdown("#### 📡 Alpha & Beta (OLS Regression vs Benchmark)")
     if not ab_df.empty:
-        ab_cols = [c for c in ["scheme_name","alpha_annualised","beta","r_squared"] if c in ab_df.columns]
-        if ab_cols:
-            ab_display = ab_df[ab_cols].copy()
+        # Standardise columns and merge scheme_name
+        if "amfi_code" in ab_df.columns:
+            ab_df["amfi_code"] = ab_df["amfi_code"].astype(str)
+            fund_master = load_fund_master()
+            if not fund_master.empty:
+                ab_df = ab_df.merge(fund_master[["amfi_code", "scheme_name"]].drop_duplicates(), on="amfi_code", how="left")
+        
+        if "alpha" in ab_df.columns and "alpha_annualised" not in ab_df.columns:
+            ab_df = ab_df.rename(columns={"alpha": "alpha_annualised"})
+            
+        if "alpha_annualised" in ab_df.columns and "beta" in ab_df.columns:
+            ab_display = ab_df.copy()
             if "alpha_annualised" in ab_display.columns:
                 ab_display["alpha_annualised"] = ab_display["alpha_annualised"].round(4)
             if "beta" in ab_display.columns:
                 ab_display["beta"] = ab_display["beta"].round(4)
+            
             fig_ab = px.scatter(
                 ab_display, x="beta", y="alpha_annualised",
-                hover_name="scheme_name",
+                hover_name="scheme_name" if "scheme_name" in ab_display.columns else None,
                 color="alpha_annualised", color_continuous_scale="RdYlGn",
                 size=ab_display.get("r_squared", pd.Series([10]*len(ab_display))).fillna(1) * 30 + 5,
                 labels={"alpha_annualised": "Alpha (Annualised)", "beta": "Beta"},
@@ -572,7 +613,10 @@ with tab4:
                 else: return "background-color: #7f1d1d; color: #fecaca"
             return ""
 
-        styled = full_sc.style.applymap(colour_score, subset=[score_col] if score_col in full_sc.columns else [])
+        if hasattr(full_sc.style, "map"):
+            styled = full_sc.style.map(colour_score, subset=[score_col] if score_col in full_sc.columns else [])
+        else:
+            styled = full_sc.style.applymap(colour_score, subset=[score_col] if score_col in full_sc.columns else [])
         st.dataframe(styled, use_container_width=True)
 
         # Risk-Return Quadrant
