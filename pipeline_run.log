@@ -1,0 +1,103 @@
+[15:03:43] [INFO ] 
+============================================================
+[15:03:43] [INFO ]   Bluestock MF Capstone — Master Pipeline
+[15:03:43] [INFO ] ============================================================
+
+[15:03:43] [INFO ] Start: 2026-06-06 15:03:43
+[15:03:43] [INFO ] Python: C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\.venv\Scripts\python.exe
+[15:03:43] [INFO ] Working dir: C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics
+[15:03:43] [INFO ] Skip ETL: True
+[15:03:43] [INFO ] Starting phase: 1
+[15:03:43] [INFO ] Phase 1: ETL — SKIPPED
+[15:03:43] [INFO ] 
+============================================================
+[15:03:43] [INFO ]   Phase 2: Performance Analytics (CAGR, Sharpe, Alpha, Drawdown)
+[15:03:43] [INFO ] ============================================================
+
+[15:03:43] [INFO ]    fund_scorecard.csv already exists — skipping recompute.
+[15:03:43] [INFO ] 
+============================================================
+[15:03:43] [INFO ]   Phase 3: Advanced Analytics (VaR/CVaR, Rolling Sharpe, Cohort, HHI)
+[15:03:43] [INFO ] ============================================================
+
+[15:03:43] [INFO ]    Advanced analytics CSVs already exist — skipping recompute.
+[15:03:43] [INFO ] 
+============================================================
+[15:03:43] [INFO ]   Phase 4: Fund Recommender
+[15:03:43] [INFO ] ============================================================
+
+[15:03:46] [INFO ]    ❌ Recommender [conservative]
+[15:03:48] [INFO ]    ❌ Recommender [moderate]
+[15:03:50] [INFO ]    ❌ Recommender [aggressive]
+[15:03:50] [INFO ] 
+============================================================
+[15:03:50] [INFO ]   Phase 5: Organise Outputs
+[15:03:50] [INFO ] ============================================================
+
+[15:03:50] [INFO ] ▶  Move root-level PNG charts to charts/
+[15:03:50] [INFO ]    Moved 0 PNG(s) to charts/
+[15:03:50] [OK   ]    ✅ Done in 0.0s
+[15:03:50] [INFO ] 
+============================================================
+[15:03:50] [INFO ]   Phase 6: Report Generation (PPTX + PDF)
+[15:03:50] [INFO ] ============================================================
+
+[15:03:50] [INFO ] ▶  Generate PowerPoint Presentation (15 slides)
+[15:03:50] [INFO ]    Script: generate_pptx.py
+[15:03:52] [OK   ]    ✅ Done in 2.4s
+[15:03:52] [OUT  ]       [OK] Presentation saved: C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\reports\Bluestock_MF_Presentation.pptx
+[15:03:52] [OUT  ]            Slides: 15
+[15:03:52] [INFO ] ▶  Generate PDF Final Report (10 sections)
+[15:03:52] [INFO ]    Script: generate_pdf.py
+[15:03:58] [OK   ]    ✅ Done in 6.1s
+[15:03:58] [OUT  ]       [OK] PDF report saved: C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\reports\Bluestock_MF_Final_Report.pdf
+[15:03:58] [INFO ] 
+============================================================
+[15:03:58] [INFO ]   Final Deliverable Verification
+[15:03:58] [INFO ] ============================================================
+
+[15:03:58] [INFO ] ▶  Verify all deliverables
+[15:03:58] [INFO ] 
+   Deliverable Verification:
+[15:03:58] [INFO ]    ✅  21,835,776 bytes  SQLite Database
+[15:03:58] [INFO ]    ✅      10,898 bytes  Fund Scorecard CSV
+[15:03:58] [INFO ]    ✅       1,980 bytes  Alpha Beta CSV
+[15:03:58] [INFO ]    ✅       3,644 bytes  VaR/CVaR Report
+[15:03:58] [INFO ]    ✅         256 bytes  Cohort Analysis
+[15:03:58] [INFO ]    ✅      42,574 bytes  SIP Continuity
+[15:03:58] [INFO ]    ✅       2,262 bytes  Sector HHI
+[15:03:58] [INFO ]    ✅     934,300 bytes  Benchmark Chart
+[15:03:58] [INFO ]    ✅     929,990 bytes  Rolling Sharpe Chart
+[15:03:58] [INFO ]    ✅     338,217 bytes  Sector HHI Chart
+[15:03:58] [INFO ]    ✅   3,709,082 bytes  Final Report PDF
+[15:03:58] [INFO ]    ✅   2,686,156 bytes  Presentation PPTX
+[15:03:58] [INFO ]    ✅      30,764 bytes  Streamlit Dashboard
+[15:03:58] [INFO ]    ✅      25,686 bytes  ETL Pipeline
+[15:03:58] [INFO ]    ✅       4,981 bytes  Recommender
+[15:03:58] [INFO ]    ✅       2,703 bytes  SQL Schema
+[15:03:58] [INFO ]    ✅       2,920 bytes  SQL Queries
+[15:03:58] [INFO ]    ✅     423,005 bytes  Performance Notebook
+[15:03:58] [OK   ]    ✅ Done in 0.0s
+[15:03:58] [INFO ] 
+============================================================
+[15:03:58] [INFO ]   Pipeline Summary
+[15:03:58] [INFO ] ============================================================
+
+[15:03:58] [INFO ]    ✅  Phase 1 ETL
+[15:03:58] [INFO ]    ✅  Phase 2 Analytics
+[15:03:58] [INFO ]    ✅  Phase 3 Advanced
+[15:03:58] [INFO ]    ✅  Phase 4 Recommender
+[15:03:58] [INFO ]    ✅  Phase 5 Organise
+[15:03:58] [INFO ]    ✅  Phase 6 PPTX
+[15:03:58] [INFO ]    ✅  Phase 6 PDF
+[15:03:58] [INFO ] 
+   7/7 phases passed.
+[15:03:58] [INFO ] 
+🎉  PIPELINE COMPLETE — All deliverables ready!
+[15:03:58] [INFO ]    Reports: C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\reports\
+[15:03:58] [INFO ]    Charts:  C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\charts\
+[15:03:58] [INFO ]    DB:      C:\Users\acer\OneDrive\Pictures\Desktop\Capstone Project I - Mutual Fund Analytics\data\db\bluestock_mf.db
+[15:03:58] [INFO ] 
+   To launch dashboard: streamlit run dashboard/app.py
+[15:03:58] [INFO ] 
+Total pipeline time: 15.4s
