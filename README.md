@@ -2,6 +2,8 @@
 
 > **End-to-End Mutual Fund Intelligence Platform**  
 > Data Engineering · Risk Analytics · Interactive Dashboard · Automated Reporting
+>
+> 📖 **[View Comprehensive Technical & Project Documentation](file:///c:/Users/acer/OneDrive/Pictures/Desktop/Capstone%20Project%20I%20-%20Mutual%20Fund%20Analytics/reports/PROJECT_DOCUMENTATION.md)**
 
 ---
 

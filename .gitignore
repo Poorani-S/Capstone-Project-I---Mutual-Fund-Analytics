@@ -13,3 +13,6 @@ reports/**/*.csv
 reports/**/*.json
 reports/**/*.md
 *.db
+
+# Allow project documentation
+!reports/PROJECT_DOCUMENTATION.md
