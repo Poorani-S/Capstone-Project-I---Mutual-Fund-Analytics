@@ -419,6 +419,8 @@ with tab2:
     cohort_path = os.path.join(BASE_DIR, "cohort_analysis.csv")
     if os.path.exists(cohort_path):
         cohort_df = pd.read_csv(cohort_path)
+        if "cohort_year" in cohort_df.columns:
+            cohort_df["cohort_year"] = cohort_df["cohort_year"].astype(str)
         fig_cohort = px.bar(
             cohort_df, x="cohort_year", y="unique_investors",
             text="unique_investors",
